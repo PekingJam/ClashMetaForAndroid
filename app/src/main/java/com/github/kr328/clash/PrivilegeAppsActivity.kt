@@ -104,8 +104,18 @@ class PrivilegeAppsActivity : BaseActivity<AccessControlDesign>() {
                         }
 
                         AccessControlDesign.Request.SelectChina -> {
+                            Toast.makeText(
+                                this@PrivilegeAppsActivity,
+                                getString(R.string.china_apps_scanning),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+
                             val china = withContext(Dispatchers.Default) {
-                                ChinaAppScanner.scanAllChinaApps(this@PrivilegeAppsActivity)
+                                runCatching {
+                                    ChinaAppScanner.scanAllChinaApps(this@PrivilegeAppsActivity)
+                                }.getOrElse {
+                                    emptySet()
+                                }
                             }
 
                             selected.addAll(china)

@@ -90,8 +90,18 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
                         }
 
                         AccessControlDesign.Request.SelectChina -> {
+                            Toast.makeText(
+                                this@AccessControlActivity,
+                                getString(R.string.china_apps_scanning),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+
                             val china = withContext(Dispatchers.Default) {
-                                ChinaAppScanner.scanAllChinaApps(this@AccessControlActivity)
+                                runCatching {
+                                    ChinaAppScanner.scanAllChinaApps(this@AccessControlActivity)
+                                }.getOrElse {
+                                    emptySet()
+                                }
                             }
 
                             selected.addAll(china)

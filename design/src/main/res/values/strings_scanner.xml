@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="select_china_apps">Select China apps</string>
+    <string name="china_apps_scanning">Scanning China apps…</string>
     <string name="china_apps_selected">Checked %1$d China apps</string>
     <string name="china_app_auto_selected">New app %1$s detected as a China app, checked automatically</string>
 </resources>

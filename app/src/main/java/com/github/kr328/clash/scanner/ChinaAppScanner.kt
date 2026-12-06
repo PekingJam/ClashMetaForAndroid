@@ -79,11 +79,66 @@ object ChinaAppScanner {
     }
 
     // Dex type descriptors of the same prefixes, e.g. com.tencent -> Lcom/tencent.
-    // All type descriptors live in the dex string pool, so a plain byte scan of
-    // the dex files finds every class/field/method reference to such types
-    // without needing to parse the dex format.
-    private val chinaDescriptorList by lazy {
+    private val chinaDescriptorPrefixList by lazy {
         chinaAppPrefixList.map { ("L" + it.replace('.', '/')).toByteArray(Charsets.US_ASCII) }
+    }
+
+    // Fast path: walk the dex string pool and match its entries against the
+    // descriptor prefixes. All type descriptors live in the string pool, so
+    // this finds every class/field/method reference to Chinese types while
+    // only touching the small string table instead of the whole dex image.
+    private fun dexStringPoolMatches(bytes: ByteArray): Boolean? {
+        if (bytes.size < 0x40) return null
+        if (bytes[0] != 'd'.code.toByte() || bytes[1] != 'e'.code.toByte() ||
+            bytes[2] != 'x'.code.toByte() || bytes[3] != '\n'.code.toByte()
+        ) {
+            return null
+        }
+
+        val stringIdsSize = readU32(bytes, 0x38)
+        val stringIdsOff = readU32(bytes, 0x3C)
+        if (stringIdsSize <= 0 || stringIdsOff <= 0 ||
+            stringIdsOff < 0 || stringIdsOff + stringIdsSize * 4 > bytes.size
+        ) {
+            return null
+        }
+
+        for (i in 0 until stringIdsSize) {
+            var p = readU32(bytes, stringIdsOff + i * 4)
+            if (p <= 0 || p >= bytes.size) continue
+
+            // uleb128 utf16 length, then mutf-8 bytes, then NUL
+            while (p < bytes.size && (bytes[p].toInt() and 0x80) != 0) p++
+            p++
+
+            val start = p
+            while (p < bytes.size && bytes[p] != 0.toByte()) p++
+
+            val length = p - start
+            for (prefix in chinaDescriptorPrefixList) {
+                if (length >= prefix.size && bytes.regionMatches(start, prefix)) {
+                    return true
+                }
+            }
+        }
+
+        return false
+    }
+
+    private fun ByteArray.regionMatches(offset: Int, needle: ByteArray): Boolean {
+        for (j in needle.indices) {
+            if (this[offset + j] != needle[j]) {
+                return false
+            }
+        }
+        return true
+    }
+
+    private fun readU32(bytes: ByteArray, off: Int): Int {
+        return (bytes[off].toInt() and 0xff) or
+            ((bytes[off + 1].toInt() and 0xff) shl 8) or
+            ((bytes[off + 2].toInt() and 0xff) shl 16) or
+            ((bytes[off + 3].toInt() and 0xff) shl 24)
     }
 
     private fun ByteArray.indexOf(needle: ByteArray): Int {
@@ -191,10 +246,20 @@ object ChinaAppScanner {
                         return true
                     }
                     val bytes = it.getInputStream(packageEntry).readBytes()
-                    for (descriptor in chinaDescriptorList) {
-                        if (bytes.indexOf(descriptor) >= 0) {
-                            Log.d(TAG, "Match dex descriptor $descriptor in $packageName")
+                    when (dexStringPoolMatches(bytes)) {
+                        true -> {
+                            Log.d(TAG, "Match dex string pool in $packageName")
                             return true
+                        }
+                        false -> Unit
+                        null -> {
+                            // Not a standard dex image, fall back to a raw scan.
+                            for (descriptor in chinaDescriptorPrefixList) {
+                                if (bytes.indexOf(descriptor) >= 0) {
+                                    Log.d(TAG, "Match dex descriptor in $packageName")
+                                    return true
+                                }
+                            }
                         }
                     }
                 }
