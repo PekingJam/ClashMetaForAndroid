@@ -2,12 +2,18 @@ package com.github.kr328.clash
 
 import android.app.Application
 import android.content.Context
+import android.content.IntentFilter
+import android.os.Build
 import com.github.kr328.clash.common.Global
 import com.github.kr328.clash.common.compat.currentProcessName
 import com.github.kr328.clash.common.log.Log
 import com.github.kr328.clash.remote.Remote
+import com.github.kr328.clash.scanner.ChinaAppAutoCheck
 import com.github.kr328.clash.service.util.sendServiceRecreated
 import com.github.kr328.clash.util.clashDir
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
@@ -37,8 +43,28 @@ class MainApplication : Application() {
                 this,
                 com.github.kr328.clash.privilege.client.HookStatusClient.status.value,
             )
+
+            registerPackageChangeReceiver()
+
+            CoroutineScope(Dispatchers.IO).launch {
+                ChinaAppAutoCheck.catchUp(this@MainApplication)
+            }
         } else {
             sendServiceRecreated()
+        }
+    }
+
+    private fun registerPackageChangeReceiver() {
+        val filter = IntentFilter(android.content.Intent.ACTION_PACKAGE_ADDED).apply {
+            addDataScheme("package")
+        }
+
+        val receiver = PackageChangeReceiver()
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        } else {
+            registerReceiver(receiver, filter)
         }
     }
 

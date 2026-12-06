@@ -15,6 +15,7 @@ import com.github.kr328.clash.design.model.AppInfo
 import com.github.kr328.clash.design.store.PrivilegeStore
 import com.github.kr328.clash.design.util.toAppInfo
 import com.github.kr328.clash.privilege.client.PrivilegeSettingsClient
+import com.github.kr328.clash.scanner.ChinaAppScanner
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
@@ -100,6 +101,22 @@ class PrivilegeAppsActivity : BaseActivity<AccessControlDesign>() {
                             selected.addAll(all)
 
                             design.rebindAll()
+                        }
+
+                        AccessControlDesign.Request.SelectChina -> {
+                            val china = withContext(Dispatchers.Default) {
+                                ChinaAppScanner.scanAllChinaApps(this@PrivilegeAppsActivity)
+                            }
+
+                            selected.addAll(china)
+
+                            design.rebindAll()
+
+                            Toast.makeText(
+                                this@PrivilegeAppsActivity,
+                                getString(R.string.china_apps_selected, china.size),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }
 
                         AccessControlDesign.Request.Import -> {

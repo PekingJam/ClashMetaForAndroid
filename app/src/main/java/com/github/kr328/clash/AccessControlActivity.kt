@@ -6,10 +6,13 @@ import android.content.ClipboardManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.github.kr328.clash.design.AccessControlDesign
+import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.model.AppInfo
 import com.github.kr328.clash.design.util.toAppInfo
+import com.github.kr328.clash.scanner.ChinaAppScanner
 import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
@@ -84,6 +87,22 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
                             selected.addAll(all)
 
                             design.rebindAll()
+                        }
+
+                        AccessControlDesign.Request.SelectChina -> {
+                            val china = withContext(Dispatchers.Default) {
+                                ChinaAppScanner.scanAllChinaApps(this@AccessControlActivity)
+                            }
+
+                            selected.addAll(china)
+
+                            design.rebindAll()
+
+                            Toast.makeText(
+                                this@AccessControlActivity,
+                                getString(R.string.china_apps_selected, china.size),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                         }
 
                         AccessControlDesign.Request.Import -> {
