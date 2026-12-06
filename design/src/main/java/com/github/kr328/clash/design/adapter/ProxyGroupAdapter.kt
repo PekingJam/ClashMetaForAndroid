@@ -37,8 +37,8 @@ class ProxyGroupAdapter(
     var expandedGroup: Int = initialExpanded
         private set
 
-    private var entries: List<Entry> = buildEntries()
     private val headerPositions = HashMap<Int, Int>()
+    private var entries: List<Entry> = buildEntries()
 
     fun spanSize(position: Int): Int {
         return if (entries[position].state == null) {
