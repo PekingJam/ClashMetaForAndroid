@@ -46,6 +46,11 @@ class UiStore(context: Context) {
         defaultValue = false,
     )
 
+    var chinaAppsIncludeSystem by store.boolean(
+        key = "china_apps_include_system",
+        defaultValue = false,
+    )
+
     var proxyLine: Int by store.int(
         key = "proxy_line",
         defaultValue = 2

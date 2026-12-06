@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="select_china_apps">勾选中国应用</string>
+    <string name="china_include_system">包含系统应用</string>
     <string name="china_apps_scanning">正在扫描中国应用…</string>
     <string name="china_apps_selected">已勾选 %1$d 个中国应用</string>
     <string name="china_app_auto_selected">新应用 %1$s 识别为中国应用，已自动勾选</string>

@@ -35,6 +35,9 @@ class AccessControlMenu(
                 requests.trySend(Request.SelectInvert)
             R.id.select_china ->
                 requests.trySend(Request.SelectChina)
+            R.id.china_include_system -> {
+                uiStore.chinaAppsIncludeSystem = item.isChecked
+            }
             R.id.system_apps -> {
                 uiStore.accessControlSystemApp = !item.isChecked
 
@@ -90,6 +93,8 @@ class AccessControlMenu(
             AppInfoSort.UpdateTime ->
                 menu.menu.findItem(R.id.update_time).isChecked = true
         }
+
+        menu.menu.findItem(R.id.china_include_system).isChecked = uiStore.chinaAppsIncludeSystem
 
         menu.menu.findItem(R.id.system_apps).isChecked = !uiStore.accessControlSystemApp
         menu.menu.findItem(R.id.reverse).isChecked = uiStore.accessControlReverse

@@ -98,7 +98,10 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
 
                             val china = withContext(Dispatchers.Default) {
                                 runCatching {
-                                    ChinaAppScanner.scanAllChinaApps(this@AccessControlActivity)
+                                    ChinaAppScanner.scanAllChinaApps(
+                                        this@AccessControlActivity,
+                                        uiStore.chinaAppsIncludeSystem,
+                                    )
                                 }.getOrElse {
                                     emptySet()
                                 }

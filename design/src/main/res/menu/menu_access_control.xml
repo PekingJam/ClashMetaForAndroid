@@ -12,6 +12,10 @@
     <item
         android:id="@+id/select_china"
         android:title="@string/select_china_apps" />
+    <item
+        android:id="@+id/china_include_system"
+        android:checkable="true"
+        android:title="@string/china_include_system" />
 
     <item android:title="@string/filter">
         <menu>

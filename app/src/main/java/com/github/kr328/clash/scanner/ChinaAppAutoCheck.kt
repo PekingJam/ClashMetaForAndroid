@@ -5,6 +5,7 @@ import android.util.Log
 import android.widget.Toast
 import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.store.PrivilegeStore
+import com.github.kr328.clash.design.store.UiStore
 import com.github.kr328.clash.privilege.client.PrivilegeSettingsClient
 import com.github.kr328.clash.service.model.AccessControlMode
 import com.github.kr328.clash.service.store.ServiceStore
@@ -66,6 +67,7 @@ object ChinaAppAutoCheck {
     private suspend fun processPackages(context: Context, pkgs: List<String>, notify: Boolean) {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val processed = (prefs.getStringSet(KEY_PROCESSED, emptySet()) ?: emptySet()).toMutableSet()
+        val includeSystem = UiStore(context).chinaAppsIncludeSystem
 
         for (pkg in pkgs) {
             if (!processed.add(pkg)) {
@@ -75,6 +77,10 @@ object ChinaAppAutoCheck {
             val packageInfo = try {
                 context.packageManager.getPackageInfo(pkg, 0)
             } catch (e: Exception) {
+                continue
+            }
+
+            if (!includeSystem && ChinaAppScanner.isSystemApp(packageInfo)) {
                 continue
             }
 

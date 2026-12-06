@@ -112,7 +112,10 @@ class PrivilegeAppsActivity : BaseActivity<AccessControlDesign>() {
 
                             val china = withContext(Dispatchers.Default) {
                                 runCatching {
-                                    ChinaAppScanner.scanAllChinaApps(this@PrivilegeAppsActivity)
+                                    ChinaAppScanner.scanAllChinaApps(
+                                        this@PrivilegeAppsActivity,
+                                        uiStore.chinaAppsIncludeSystem,
+                                    )
                                 }.getOrElse {
                                     emptySet()
                                 }

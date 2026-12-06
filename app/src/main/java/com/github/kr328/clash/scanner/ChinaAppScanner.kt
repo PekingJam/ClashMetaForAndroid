@@ -1,6 +1,7 @@
 package com.github.kr328.clash.scanner
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -153,7 +154,10 @@ object ChinaAppScanner {
         return -1
     }
 
-    suspend fun scanAllChinaApps(context: Context): Set<String> = withContext(Dispatchers.Default) {
+    suspend fun scanAllChinaApps(
+        context: Context,
+        includeSystem: Boolean = true,
+    ): Set<String> = withContext(Dispatchers.Default) {
         val packageManagerFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             PackageManager.MATCH_UNINSTALLED_PACKAGES
         } else {
@@ -164,6 +168,9 @@ object ChinaAppScanner {
         val chinaApps = mutableSetOf<String>()
         installedPackages.map { packageInfo ->
             async {
+                if (!includeSystem && isSystemApp(packageInfo)) {
+                    return@async
+                }
                 if (scanChinaPackage(context, packageInfo)) {
                     synchronized(chinaApps) {
                         chinaApps.add(packageInfo.packageName)
@@ -172,6 +179,12 @@ object ChinaAppScanner {
             }
         }.awaitAll()
         chinaApps.toSet()
+    }
+
+    fun isSystemApp(packageInfo: PackageInfo): Boolean {
+        val flags = packageInfo.applicationInfo?.flags ?: return false
+        return flags and ApplicationInfo.FLAG_SYSTEM != 0 ||
+            flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP != 0
     }
 
     fun scanChinaPackage(context: Context, packageInfo: PackageInfo): Boolean {
