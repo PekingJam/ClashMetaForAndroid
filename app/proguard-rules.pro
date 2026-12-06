@@ -22,6 +22,13 @@
 
 -dontobfuscate
 
+# LSPosed module entry points are loaded reflectively from
+# META-INF/xposed/java_init.list and must survive shrinking.
+-keep class com.github.kr328.clash.privilege.XposedInit { *; }
+-keep class com.github.kr328.clash.privilege.XposedInit101 { *; }
+-keep class com.github.kr328.clash.privilege.** { *; }
+-keep class io.github.libxposed.service.** { *; }
+
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {
     public static void checkNotNull(...);
     public static void checkExpressionValueIsNotNull(...);

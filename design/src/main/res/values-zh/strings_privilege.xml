@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Clash Meta for Android 的特权增强</string>
+
+    <string name="privilege_settings">特权增强</string>
+    <string name="privilege_module_title">特权模块</string>
+    <string name="privilege_module_status_active">LSPosed 模块已激活</string>
+    <string name="privilege_module_status_inactive">LSPosed 模块未激活</string>
+    <string name="privilege_module_status_version">模块版本：%1$d</string>
+    <string name="privilege_settings_view_logs">查看日志</string>
+    <string name="privilege_settings_export_debug">导出调试信息</string>
+    <string name="privilege_settings_hide_title">隐藏设置</string>
+    <string name="privilege_settings_hide_description">对选中应用抵抗 VPN 检测</string>
+    <string name="privilege_settings_hide_enabled">启用</string>
+    <string name="privilege_settings_hide_manage">管理</string>
+    <string name="privilege_settings_hide_test">运行测试</string>
+    <string name="privilege_settings_hide_test_result">测试结果</string>
+    <string name="privilege_settings_hide_test_running">正在运行检测测试…</string>
+    <string name="privilege_settings_hide_test_not_detected">未检测到</string>
+    <string name="privilege_settings_interface_rename_title">接口重命名</string>
+    <string name="privilege_settings_interface_prefix">接口前缀</string>
+    <string name="privilege_settings_vpn_detection_title">VPN 检测</string>
+    <string name="privilege_settings_hook_logs_empty">暂无日志</string>
+    <string name="privilege_settings_export_debug_complete">导出完成</string>
+    <string name="privilege_settings_export_debug_message">此文件带有隐私内容，不应该发布到公共场合。大小：%1$s</string>
+    <string name="privilege_settings_export_debug_failed">导出调试信息失败：%1$s</string>
+    <string name="privilege_settings_risky_vpn_message_single">该应用是 VPN 应用，抵抗 VPN 检测可能造成问题：%1$s</string>
+    <string name="privilege_settings_risky_vpn_message_multi">这些应用是 VPN 应用，抵抗 VPN 检测可能造成问题：%1$s</string>
+    <string name="privilege_settings_risky_management_message_single">该应用具有网络管理权限，抵抗 VPN 检测可能造成问题：%1$s</string>
+    <string name="privilege_settings_risky_management_message_multi">这些应用具有网络管理权限，抵抗 VPN 检测可能造成问题：%1$s</string>
+    <string name="privilege_module_restart_action">重新启动</string>
+    <string name="privilege_module_restart_failed">请求重启失败：%1$s</string>
+    <string name="privilege_module_restart_notification_title">需要重启</string>
+    <string name="privilege_module_restart_notification_message">LSPosed 模块已更新，请重启以应用改动。</string>
+    <string name="privilege_module_restart_channel">LSPosed 模块</string>
+    <string name="root_access_required">需要 Root 权限</string>
+    <string name="error_title">错误</string>
+</resources>

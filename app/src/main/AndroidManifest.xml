@@ -27,6 +27,7 @@
     <application
         android:name=".MainApplication"
         android:allowBackup="true"
+        android:description="@string/xposed_description"
         android:banner="@mipmap/ic_banner"
         android:fullBackupContent="@xml/full_backup_content"
         android:icon="@mipmap/ic_launcher"
@@ -187,6 +188,27 @@
             android:configChanges="uiMode"
             android:exported="false"
             android:label="@string/files" />
+        <activity
+            android:name=".PrivilegeSettingsActivity"
+            android:configChanges="uiMode"
+            android:exported="true"
+            android:label="@string/privilege_settings">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="de.robv.android.xposed.category.MODULE_SETTINGS" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".PrivilegeAppsActivity"
+            android:configChanges="uiMode"
+            android:exported="false"
+            android:label="@string/privilege_settings_hide_title" />
+        <activity
+            android:name=".HookLogActivity"
+            android:configChanges="uiMode"
+            android:exported="false"
+            android:label="@string/privilege_settings_view_logs" />
 
         <service
             android:name=".LogcatService"
@@ -225,5 +247,10 @@
                 <data android:scheme="android_secret_code" android:host="252746382" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name="io.github.libxposed.service.XposedProvider"
+            android:authorities="${applicationId}.XposedService"
+            android:exported="true" />
     </application>
 </manifest>

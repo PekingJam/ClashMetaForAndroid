@@ -25,6 +25,7 @@ subprojects {
         mavenCentral()
         google()
         maven("https://raw.githubusercontent.com/MetaCubeX/maven-backup/main/releases")
+        maven("https://api.xposed.info/")
     }
 
     val isApp = name == "app"
@@ -176,7 +177,7 @@ subprojects {
 
         buildFeatures.apply {
             dataBinding {
-                isEnabled = name != "hideapi"
+                isEnabled = name != "hideapi" && name != "libxposedapi"
             }
         }
 

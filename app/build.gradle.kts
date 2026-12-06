@@ -10,6 +10,8 @@ plugins {
 
 dependencies {
     compileOnly(project(":hideapi"))
+    compileOnly("de.robv.android.xposed:api:82")
+    compileOnly(project(":libxposedapi"))
 
     implementation(project(":core"))
     implementation(project(":service"))
@@ -26,6 +28,12 @@ dependencies {
     implementation(libs.google.material)
     implementation(libs.quickie.bundled)
     implementation(libs.androidx.activity.ktx)
+}
+
+android {
+    buildFeatures {
+        aidl = true
+    }
 }
 
 tasks.getByName("clean", type = Delete::class) {

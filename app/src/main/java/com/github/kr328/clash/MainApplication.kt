@@ -30,6 +30,13 @@ class MainApplication : Application() {
 
         if (processName == packageName) {
             Remote.launch()
+
+            com.github.kr328.clash.privilege.client.HookStatusClient.register(this)
+            com.github.kr328.clash.privilege.client.PrivilegeSettingsClient.register(this)
+            com.github.kr328.clash.privilege.client.HookModuleUpdateNotifier.maybeNotify(
+                this,
+                com.github.kr328.clash.privilege.client.HookStatusClient.status.value,
+            )
         } else {
             sendServiceRecreated()
         }

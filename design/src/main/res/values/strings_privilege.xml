@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">Privilege enhancement for Clash Meta for Android</string>
+
+    <string name="privilege_settings">Privilege enhancement</string>
+    <string name="privilege_module_title">Privileged module</string>
+    <string name="privilege_module_status_active">LSPosed module activated</string>
+    <string name="privilege_module_status_inactive">LSPosed module not activated</string>
+    <string name="privilege_module_status_version">Module version: %1$d</string>
+    <string name="privilege_settings_view_logs">View logs</string>
+    <string name="privilege_settings_export_debug">Export debug info</string>
+    <string name="privilege_settings_hide_title">Hidden settings</string>
+    <string name="privilege_settings_hide_description">Resist VPN detection for selected apps</string>
+    <string name="privilege_settings_hide_enabled">Enable</string>
+    <string name="privilege_settings_hide_manage">Manage</string>
+    <string name="privilege_settings_hide_test">Run test</string>
+    <string name="privilege_settings_hide_test_result">Test result</string>
+    <string name="privilege_settings_hide_test_running">Running detection test…</string>
+    <string name="privilege_settings_hide_test_not_detected">Not detected</string>
+    <string name="privilege_settings_interface_rename_title">Interface renaming</string>
+    <string name="privilege_settings_interface_prefix">Interface prefix</string>
+    <string name="privilege_settings_vpn_detection_title">VPN detection</string>
+    <string name="privilege_settings_hook_logs_empty">No logs</string>
+    <string name="privilege_settings_export_debug_complete">Export complete</string>
+    <string name="privilege_settings_export_debug_message">This file contains private content and should not be published publicly. Size: %1$s</string>
+    <string name="privilege_settings_export_debug_failed">Failed to export debug info: %1$s</string>
+    <string name="privilege_settings_risky_vpn_message_single">This app is a VPN app, resisting VPN detection may cause problems: %1$s</string>
+    <string name="privilege_settings_risky_vpn_message_multi">These apps are VPN apps, resisting VPN detection may cause problems: %1$s</string>
+    <string name="privilege_settings_risky_management_message_single">This app has network management permissions, resisting VPN detection may cause problems: %1$s</string>
+    <string name="privilege_settings_risky_management_message_multi">These apps have network management permissions, resisting VPN detection may cause problems: %1$s</string>
+    <string name="privilege_module_restart_action">Restart</string>
+    <string name="privilege_module_restart_failed">Failed to request restart: %1$s</string>
+    <string name="privilege_module_restart_notification_title">Restart required</string>
+    <string name="privilege_module_restart_notification_message">The LSPosed module has been updated. Please reboot to apply the changes.</string>
+    <string name="privilege_module_restart_channel">LSPosed module</string>
+    <string name="root_access_required">Root access required</string>
+    <string name="error_title">Error</string>
+</resources>
