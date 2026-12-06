@@ -24,7 +24,11 @@ object PrivilegeSettingsClient {
 
     fun register(context: Context) {
         appContext = context.applicationContext
-        store = PrivilegeStore(context.applicationContext)
+        store = PrivilegeStore(context.applicationContext).also { s ->
+            if (s.enabled && context.packageName !in s.packages) {
+                s.packages = s.packages + context.packageName
+            }
+        }
         sync()
     }
 

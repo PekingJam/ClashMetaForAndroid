@@ -58,6 +58,16 @@ class PrivilegeSettingsDesign(
         set(value) {
             store.enabled = value
 
+            if (value) {
+                // Hide from the app itself as well, so the built-in detection
+                // test reflects the enabled behavior.
+                val self = context.packageName
+
+                if (self !in store.packages) {
+                    store.packages = store.packages + self
+                }
+            }
+
             requests.trySend(Request.SaveSettings)
         }
 

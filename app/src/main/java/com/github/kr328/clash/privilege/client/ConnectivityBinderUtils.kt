@@ -4,12 +4,28 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.os.IBinder
 import android.os.Parcel
+import android.os.ServiceManager
 import android.util.Log
 
 object ConnectivityBinderUtils {
     private const val TAG = "ConnectivityBinderUtils"
 
     fun getBinder(context: Context): IBinder? {
+        // Preferred: direct linkage through the hideapi stub. Reflection on
+        // ConnectivityManager.mService / ServiceManager is denied by hidden API
+        // enforcement on modern Android, while direct calls resolve at runtime.
+        try {
+            val binder = ServiceManager.getService(Context.CONNECTIVITY_SERVICE)
+
+            if (binder != null) {
+                return binder
+            }
+
+            Log.w(TAG, "ServiceManager.getService returned null")
+        } catch (t: Throwable) {
+            Log.w(TAG, "ServiceManager.getService failed", t)
+        }
+
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
             ?: return null
         try {
