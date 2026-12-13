@@ -6,10 +6,12 @@ import android.content.ClipboardManager
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.widget.Toast
 import androidx.core.content.getSystemService
 import com.github.kr328.clash.design.AccessControlDesign
 import com.github.kr328.clash.design.model.AppInfo
 import com.github.kr328.clash.design.util.toAppInfo
+import com.github.kr328.clash.scanner.ChinaAppScanner
 import com.github.kr328.clash.service.store.ServiceStore
 import com.github.kr328.clash.util.startClashService
 import com.github.kr328.clash.util.stopClashService
@@ -18,6 +20,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicLong
+import com.github.kr328.clash.design.R as DesignR
 
 class AccessControlActivity : BaseActivity<AccessControlDesign>() {
     override suspend fun main() {
@@ -86,6 +90,11 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
                             design.rebindAll()
                         }
 
+                        // FORK: smart selection of mainland China apps
+                        AccessControlDesign.Request.SelectChina -> {
+                            selectChinaApps(design, selected)
+                        }
+
                         AccessControlDesign.Request.Import -> {
                             val clipboard = getSystemService<ClipboardManager>()
                             val data = clipboard?.primaryClip
@@ -114,6 +123,62 @@ class AccessControlActivity : BaseActivity<AccessControlDesign>() {
                     }
                 }
             }
+        }
+    }
+
+    // FORK: scan installed APKs (package / component / dex fingerprint) and add matches
+    private suspend fun selectChinaApps(
+        design: AccessControlDesign,
+        selected: MutableSet<String>,
+    ) {
+        val visible = withContext(Dispatchers.Default) {
+            design.apps.map(AppInfo::packageName).toHashSet()
+        }
+
+        val toast = withContext(Dispatchers.Main) {
+            Toast.makeText(this@AccessControlActivity, DesignR.string.china_apps_scanning, Toast.LENGTH_SHORT)
+                .also { it.show() }
+        }
+
+        val lastUpdate = AtomicLong(0)
+
+        val detected = withContext(Dispatchers.IO) {
+            ChinaAppScanner.scan(this@AccessControlActivity, emptySet()) { done, total ->
+                val now = System.currentTimeMillis()
+
+                if (now - lastUpdate.get() >= 800) {
+                    lastUpdate.set(now)
+
+                    runOnUiThread {
+                        toast.setText(getString(DesignR.string.china_apps_scanning_progress, done, total))
+                        toast.show()
+                    }
+                }
+            }
+        }
+
+        val toAdd = withContext(Dispatchers.Default) {
+            detected.intersect(visible)
+        }
+
+        val before = selected.size
+
+        // only append: keep whatever the user already checked by hand
+        selected.addAll(toAdd)
+
+        design.rebindAll()
+
+        val added = selected.size - before
+
+        withContext(Dispatchers.Main) {
+            toast.cancel()
+
+            Toast.makeText(
+                this@AccessControlActivity,
+                if (added > 0) getString(DesignR.string.china_apps_added, added)
+                else getString(DesignR.string.china_apps_none),
+                Toast.LENGTH_SHORT
+            ).show()
         }
     }
 

@@ -33,6 +33,9 @@ class AccessControlMenu(
                 requests.trySend(Request.SelectNone)
             R.id.select_invert ->
                 requests.trySend(Request.SelectInvert)
+            // FORK: smart selection
+            R.id.select_china ->
+                requests.trySend(Request.SelectChina)
             R.id.system_apps -> {
                 uiStore.accessControlSystemApp = !item.isChecked
 

@@ -24,6 +24,8 @@ class AccessControlDesign(
         SelectAll,
         SelectNone,
         SelectInvert,
+        // FORK: smart selection of mainland China apps
+        SelectChina,
         Import,
         Export,
     }

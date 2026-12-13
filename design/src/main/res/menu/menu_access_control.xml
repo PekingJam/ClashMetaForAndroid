@@ -9,6 +9,10 @@
     <item
         android:id="@+id/select_invert"
         android:title="@string/select_invert" />
+    <!-- FORK: smart selection by package/component/dex fingerprint -->
+    <item
+        android:id="@+id/select_china"
+        android:title="@string/select_china_apps" />
 
     <item android:title="@string/filter">
         <menu>
