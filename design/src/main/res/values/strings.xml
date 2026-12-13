@@ -380,4 +380,5 @@
     <string name="china_apps_scanning_progress">Scanning %1$d/%2$d…</string>
     <string name="china_apps_added">Added %1$d apps</string>
     <string name="china_apps_none">No new mainland apps found</string>
+    <string name="fork_nodes_of_group">%1$s · nodes</string>
 </resources>

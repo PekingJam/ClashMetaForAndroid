@@ -48,7 +48,7 @@ class ProxyGroupCardAdapter(
     private sealed class Entry {
         class Group(val group: Int) : Entry()
         class Node(val group: Int, val state: ProxyViewState) : Entry()
-        object Spacer : Entry()
+        class Label(val group: Int) : Entry()
     }
 
     private val names = groupNames
@@ -60,7 +60,9 @@ class ProxyGroupCardAdapter(
     private val headerPositions = HashMap<Int, Int>()
     private var entries: List<Entry> = buildEntries()
 
-    fun spanSize(position: Int): Int = 1
+    fun spanSize(position: Int): Int {
+        return if (entries[position] is Entry.Label) columns else 1
+    }
 
     suspend fun updateGroup(
         position: Int,
@@ -133,17 +135,15 @@ class ProxyGroupCardAdapter(
             headerPositions[group] = result.size
 
             result.add(Entry.Group(group))
+        }
 
-            if (group == expandedGroup) {
-                // keep the card in its own cell; if it sits in the left column,
-                // leave the right cell empty so the nodes start on a fresh row
-                if ((result.size - 1) % columns == 0) {
-                    result.add(Entry.Spacer)
-                }
+        // FORK: nodes live in their own section below the whole card grid, so
+        // expanding a group never shifts the other group cards around.
+        if (expandedGroup in names.indices) {
+            result.add(Entry.Label(expandedGroup))
 
-                data[group].states.forEach {
-                    result.add(Entry.Node(group, it))
-                }
+            data[expandedGroup].states.forEach {
+                result.add(Entry.Node(expandedGroup, it))
             }
         }
 
@@ -154,17 +154,17 @@ class ProxyGroupCardAdapter(
         return when (entries[position]) {
             is Entry.Group -> TYPE_GROUP
             is Entry.Node -> TYPE_PROXY
-            Entry.Spacer -> TYPE_SPACER
+            is Entry.Label -> TYPE_LABEL
         }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if (viewType == TYPE_SPACER) {
-            SpacerHolder(View(parent.context).apply {
-                layoutParams = ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, 1
-                )
-            })
+        return if (viewType == TYPE_LABEL) {
+            LabelHolder(
+                parent.context.layoutInflater.inflate(
+                    R.layout.fork_adapter_nodes_label, parent, false
+                ) as TextView
+            )
         } else if (viewType == TYPE_GROUP) {
             GroupHolder(
                 parent.context.layoutInflater.inflate(
@@ -185,7 +185,8 @@ class ProxyGroupCardAdapter(
         when (val entry = entries[position]) {
             is Entry.Group -> bindGroup(holder as GroupHolder, entry.group)
             is Entry.Node -> bindNode(holder as NodeHolder, entry)
-            Entry.Spacer -> Unit
+            is Entry.Label -> (holder as LabelHolder).view.text =
+                config.context.getString(R.string.fork_nodes_of_group, names[entry.group])
         }
     }
 
@@ -258,12 +259,12 @@ class ProxyGroupCardAdapter(
 
     class NodeHolder(val view: ProxyView) : RecyclerView.ViewHolder(view)
 
-    class SpacerHolder(view: View) : RecyclerView.ViewHolder(view)
+    class LabelHolder(val view: TextView) : RecyclerView.ViewHolder(view)
 
     companion object {
         private const val TYPE_GROUP = 0
         private const val TYPE_PROXY = 1
-        private const val TYPE_SPACER = 2
+        private const val TYPE_LABEL = 2
         private const val NO_GROUP = -1
     }
 }
