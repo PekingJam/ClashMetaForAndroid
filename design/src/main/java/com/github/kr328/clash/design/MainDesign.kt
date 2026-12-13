@@ -13,7 +13,7 @@ import com.github.kr328.clash.design.util.root
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
+open class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     enum class Request {
         ToggleStatus,
         OpenProxy,
@@ -31,25 +31,25 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
     override val root: View
         get() = binding.root
 
-    suspend fun setProfileName(name: String?) {
+    open suspend fun setProfileName(name: String?) {
         withContext(Dispatchers.Main) {
             binding.profileName = name
         }
     }
 
-    suspend fun setClashRunning(running: Boolean) {
+    open suspend fun setClashRunning(running: Boolean) {
         withContext(Dispatchers.Main) {
             binding.clashRunning = running
         }
     }
 
-    suspend fun setForwarded(value: Long) {
+    open suspend fun setForwarded(value: Long) {
         withContext(Dispatchers.Main) {
             binding.forwarded = value.trafficTotal()
         }
     }
 
-    suspend fun setMode(mode: TunnelState.Mode) {
+    open suspend fun setMode(mode: TunnelState.Mode) {
         withContext(Dispatchers.Main) {
             binding.mode = when (mode) {
                 TunnelState.Mode.Direct -> context.getString(R.string.direct_mode)
@@ -60,13 +60,13 @@ class MainDesign(context: Context) : Design<MainDesign.Request>(context) {
         }
     }
 
-    suspend fun setHasProviders(has: Boolean) {
+    open suspend fun setHasProviders(has: Boolean) {
         withContext(Dispatchers.Main) {
             binding.hasProviders = has
         }
     }
 
-    suspend fun showAbout(versionName: String) {
+    open suspend fun showAbout(versionName: String) {
         withContext(Dispatchers.Main) {
             val binding = DesignAboutBinding.inflate(context.layoutInflater).apply {
                 this.versionName = versionName

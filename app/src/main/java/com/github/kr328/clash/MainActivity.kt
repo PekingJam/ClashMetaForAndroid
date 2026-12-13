@@ -29,9 +29,12 @@ import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 import com.github.kr328.clash.design.R as DesignR
 
-class MainActivity : BaseActivity<MainDesign>() {
+open class MainActivity : BaseActivity<MainDesign>() {
+    // FORK: let the TV activity swap in the left-rail layout
+    protected open fun createDesign(): MainDesign = MainDesign(this)
+
     override suspend fun main() {
-        val design = MainDesign(this)
+        val design = createDesign()
 
         setContentDesign(design)
 

@@ -66,6 +66,23 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- FORK: Android TV entry (left-rail layout, remote friendly) -->
+        <activity
+            android:name=".TvMainActivity"
+            android:configChanges="uiMode"
+            android:exported="true"
+            android:label="@string/launch_name"
+            android:launchMode="singleTask" />
+        <activity-alias
+            android:name=".TvMainActivityAlias"
+            android:exported="true"
+            android:targetActivity=".TvMainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
