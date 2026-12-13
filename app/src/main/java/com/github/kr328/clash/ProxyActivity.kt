@@ -71,6 +71,9 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                                 val state = states[it.index]
 
                                 state.now = group.now
+                                // FORK: group logo + type for card layout
+                                state.icon = group.icon
+                                state.type = group.type
 
                                 design.updateGroup(
                                     it.index,

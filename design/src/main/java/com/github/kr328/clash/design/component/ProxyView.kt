@@ -191,5 +191,27 @@ class ProxyView(
 
             drawText(state.subtitle, 0, subtitleCount, x, y, paint)
         }
+
+        // FORK: visible focus indicator when driven by a TV remote / keyboard
+        if (isFocused) {
+            paint.reset()
+            paint.isAntiAlias = true
+            paint.style = Paint.Style.STROKE
+            paint.strokeWidth = 2f * resources.displayMetrics.density
+            paint.color = state.config.focusRingColor
+
+            val inset = paint.strokeWidth
+            val radius = if (state.config.proxyLine == 1) {
+                10f * resources.displayMetrics.density
+            } else {
+                state.config.cardRadius
+            }
+
+            canvas.drawRoundRect(
+                inset, inset,
+                width - inset, height - inset,
+                radius, radius, paint
+            )
+        }
     }
 }

@@ -10,6 +10,9 @@ import com.github.kr328.clash.design.util.resolveThemedResourceId
 class ProxyViewConfig(val context: Context, var proxyLine: Int) {
     private val colorSurface = context.resolveThemedColor(com.google.android.material.R.attr.colorSurface)
 
+    // FORK: focus ring for TV remotes
+    val focusRingColor = context.resolveThemedColor(com.google.android.material.R.attr.colorPrimary)
+
     val clickableBackground =
         context.resolveThemedResourceId(android.R.attr.selectableItemBackground)
 

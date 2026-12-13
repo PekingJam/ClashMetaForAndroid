@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- FORK: proxy group card visuals -->
+    <color name="fork_group_icon_tint">#8A8A92</color>
+    <color name="fork_focus_color">#4A5CF5</color>
+    <color name="fork_card_transparent">#00000000</color>
+</resources>

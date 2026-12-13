@@ -4,29 +4,38 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.view.View
 import android.widget.Toast
-import androidx.viewpager2.widget.ViewPager2
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.core.model.TunnelState
-import com.github.kr328.clash.design.adapter.ProxyAdapter
-import com.github.kr328.clash.design.adapter.ProxyPageAdapter
 import com.github.kr328.clash.design.component.ProxyMenu
 import com.github.kr328.clash.design.component.ProxyViewConfig
-import com.github.kr328.clash.design.databinding.DesignProxyBinding
+import com.github.kr328.clash.design.databinding.ForkDesignProxyBinding
+import com.github.kr328.clash.design.fork.ForkUi
+import com.github.kr328.clash.design.fork.ProxyGroupCardAdapter
 import com.github.kr328.clash.design.model.ProxyState
 import com.github.kr328.clash.design.store.UiStore
 import com.github.kr328.clash.design.util.applyFrom
+import com.github.kr328.clash.design.util.bindInsets
+import com.github.kr328.clash.design.util.getPixels
+import com.github.kr328.clash.design.util.invalidateChildren
 import com.github.kr328.clash.design.util.layoutInflater
 import com.github.kr328.clash.design.util.resolveThemedColor
 import com.github.kr328.clash.design.util.root
-import com.google.android.material.tabs.TabLayoutMediator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * FORK: the upstream page is a horizontal ViewPager2 of groups (swipe left/right between
+ * groups). This version renders every group as a card in a vertical grid (2 per row, 3 on TV);
+ * tapping a card expands its proxies as a vertical list. Upstream ProxyDesign/tabs/adapter stay
+ * untouched so `git rebase upstream/main` only has to deal with this file.
+ */
 class ProxyDesign(
     context: Context,
     overrideMode: TunnelState.Mode?,
-    groupNames: List<String>,
-    uiStore: UiStore,
+    private val groupNames: List<String>,
+    private val uiStore: UiStore,
 ) : Design<ProxyDesign.Request>(context) {
     sealed class Request {
         object ReloadAll : Request()
@@ -38,28 +47,32 @@ class ProxyDesign(
         data class UrlTest(val index: Int) : Request()
     }
 
-    private val binding = DesignProxyBinding
+    private val binding = ForkDesignProxyBinding
         .inflate(context.layoutInflater, context.root, false)
 
-    private var config = ProxyViewConfig(context, uiStore.proxyLine)
+    // FORK: proxy rows are always one per line, so keep the single-column metrics
+    private val config = ProxyViewConfig(context, 1)
+
+    private val columns = ForkUi.groupColumns(context)
 
     private val menu: ProxyMenu by lazy {
         ProxyMenu(context, binding.menuView, overrideMode, uiStore, requests) {
-            config.proxyLine = uiStore.proxyLine
+            // grouping layout is fixed; ignore proxyLine changes from upstream menu
         }
     }
 
-    private val adapter: ProxyPageAdapter
-        get() = binding.pagesView.adapter!! as ProxyPageAdapter
+    private val adapter = ProxyGroupCardAdapter(
+        config,
+        groupNames,
+        groupNames.indexOf(uiStore.proxyLastGroup).coerceAtLeast(0),
+        columns,
+        onGroupToggle = { group -> toggleGroup(group) },
+        onProxyClick = { group, name ->
+            requests.trySend(Request.Select(group, name))
+        },
+    )
 
-    private var horizontalScrolling = false
-    private val verticalBottomScrolled: Boolean
-        get() = adapter.states[binding.pagesView.currentItem].bottom
-    private var urlTesting: Boolean
-        get() = adapter.states[binding.pagesView.currentItem].urlTesting
-        set(value) {
-            adapter.states[binding.pagesView.currentItem].urlTesting = value
-        }
+    private val urlTesting = mutableSetOf<Int>()
 
     override val root: View = binding.root
 
@@ -70,16 +83,22 @@ class ProxyDesign(
         parent: ProxyState,
         links: Map<String, ProxyState>
     ) {
-        adapter.updateAdapter(position, proxies, selectable, parent, links)
+        adapter.updateGroup(position, proxies, selectable, parent, links)
 
-        adapter.states[position].urlTesting = false
+        urlTesting.remove(position)
 
         updateUrlTestButtonStatus()
+
+        if (ForkUi.isTelevision(context)) {
+            focusGroup(adapter.expandedGroup)
+        }
     }
 
     suspend fun requestRedrawVisible() {
         withContext(Dispatchers.Main) {
-            adapter.requestRedrawVisible()
+            adapter.refreshHeaders()
+
+            binding.groupsView.invalidateChildren()
         }
     }
 
@@ -102,71 +121,92 @@ class ProxyDesign(
             binding.emptyView.visibility = View.VISIBLE
 
             binding.urlTestView.visibility = View.GONE
-            binding.tabLayoutView.visibility = View.GONE
             binding.elevationView.visibility = View.GONE
-            binding.pagesView.visibility = View.GONE
+            binding.groupsView.visibility = View.GONE
             binding.urlTestFloatView.visibility = View.GONE
         } else {
             binding.urlTestFloatView.supportImageTintList = ColorStateList.valueOf(
                 context.resolveThemedColor(com.google.android.material.R.attr.colorOnPrimary)
             )
 
-            binding.pagesView.apply {
-                adapter = ProxyPageAdapter(
-                    surface,
-                    config,
-                    List(groupNames.size) { index ->
-                        ProxyAdapter(config) { name ->
-                            requests.trySend(Request.Select(index, name))
+            binding.groupsView.apply {
+                layoutManager = GridLayoutManager(context, columns).apply {
+                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                        override fun getSpanSize(position: Int): Int {
+                            return this@ProxyDesign.adapter.spanSize(position)
                         }
                     }
-                ) {
-                    if (it == currentItem)
-                        updateUrlTestButtonStatus()
                 }
 
-                registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-                    override fun onPageScrollStateChanged(state: Int) {
-                        horizontalScrolling = state != ViewPager2.SCROLL_STATE_IDLE
+                adapter = this@ProxyDesign.adapter
 
-                        updateUrlTestButtonStatus()
-                    }
-
-                    override fun onPageSelected(position: Int) {
-                        uiStore.proxyLastGroup = groupNames[position]
-                    }
-                })
+                bindInsets(surface, context.getPixels(R.dimen.toolbar_height))
             }
 
-            TabLayoutMediator(binding.tabLayoutView, binding.pagesView) { tab, index ->
-                tab.text = groupNames[index]
-            }.attach()
-
-            val initialPosition = groupNames.indexOf(uiStore.proxyLastGroup)
-
-            binding.pagesView.post {
-                if (initialPosition > 0)
-                    binding.pagesView.setCurrentItem(initialPosition, false)
+            if (ForkUi.isTelevision(context)) {
+                focusGroup(adapter.expandedGroup)
             }
         }
     }
 
     fun requestUrlTesting() {
-        urlTesting = true
+        requestUrlTesting(adapter.expandedGroup)
+    }
 
-        requests.trySend(Request.UrlTest(binding.pagesView.currentItem))
+    private fun requestUrlTesting(group: Int) {
+        if (group < 0) {
+            return
+        }
+
+        urlTesting.add(group)
+
+        requests.trySend(Request.UrlTest(group))
 
         updateUrlTestButtonStatus()
     }
 
+    private fun toggleGroup(group: Int) {
+        adapter.toggleExpanded(group)
+
+        if (adapter.expandedGroup >= 0) {
+            uiStore.proxyLastGroup = groupNames[adapter.expandedGroup]
+        }
+
+        updateUrlTestButtonStatus()
+
+        // TV remotes: keep focus on the card that was just expanded / collapsed
+        if (ForkUi.isTelevision(context)) {
+            focusGroup(group)
+        }
+    }
+
+    private fun focusGroup(group: Int) {
+        if (group < 0) {
+            return
+        }
+
+        val position = adapter.headerPosition(group)
+
+        if (position == RecyclerView.NO_POSITION) {
+            return
+        }
+
+        binding.groupsView.postDelayed({
+            binding.groupsView.scrollToPosition(position)
+            binding.groupsView.findViewHolderForAdapterPosition(position)?.itemView?.requestFocus()
+        }, 60)
+    }
+
     private fun updateUrlTestButtonStatus() {
-        if (verticalBottomScrolled || horizontalScrolling || urlTesting) {
+        val testing = urlTesting.isNotEmpty()
+
+        if (testing || adapter.expandedGroup < 0) {
             binding.urlTestFloatView.hide()
         } else {
             binding.urlTestFloatView.show()
         }
 
-        if (urlTesting) {
+        if (testing) {
             binding.urlTestView.visibility = View.GONE
             binding.urlTestProgressView.visibility = View.VISIBLE
         } else {
