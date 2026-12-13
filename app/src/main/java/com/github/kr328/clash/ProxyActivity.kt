@@ -102,6 +102,16 @@ class ProxyActivity : BaseActivity<ProxyDesign>() {
                                 design.requests.send(ProxyDesign.Request.Reload(it.index))
                             }
                         }
+                        // FORK: test only the tapped node
+                        is ProxyDesign.Request.UrlTestProxy -> {
+                            launch {
+                                withClash {
+                                    healthCheck(it.name)
+                                }
+
+                                design.requests.send(ProxyDesign.Request.Reload(it.index))
+                            }
+                        }
                         is ProxyDesign.Request.PatchMode -> {
                             design.showModeSwitchTips()
 

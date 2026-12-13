@@ -1,10 +1,13 @@
 package com.github.kr328.clash.design.fork
 
+import android.graphics.Color
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
 import com.github.kr328.clash.core.model.Proxy
 import com.github.kr328.clash.design.R
 import com.github.kr328.clash.design.component.ProxyView
@@ -12,6 +15,7 @@ import com.github.kr328.clash.design.component.ProxyViewConfig
 import com.github.kr328.clash.design.component.ProxyViewState
 import com.github.kr328.clash.design.model.ProxyState
 import com.github.kr328.clash.design.util.layoutInflater
+import com.github.kr328.clash.design.util.resolveThemedColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -27,7 +31,14 @@ class ProxyGroupCardAdapter(
     private val columns: Int,
     private val onGroupToggle: (Int) -> Unit,
     private val onProxyClick: (Int, String) -> Unit,
+    private val onProxyTest: (Int, String) -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    private val accent = config.context.resolveThemedColor(
+        com.google.android.material.R.attr.colorPrimary
+    )
+    private val surface = config.context.resolveThemedColor(
+        com.google.android.material.R.attr.colorSurface
+    )
     private class GroupData {
         var selectable = false
         var parent: ProxyState? = null
@@ -37,6 +48,7 @@ class ProxyGroupCardAdapter(
     private sealed class Entry {
         class Group(val group: Int) : Entry()
         class Node(val group: Int, val state: ProxyViewState) : Entry()
+        object Spacer : Entry()
     }
 
     private val names = groupNames
@@ -48,12 +60,7 @@ class ProxyGroupCardAdapter(
     private val headerPositions = HashMap<Int, Int>()
     private var entries: List<Entry> = buildEntries()
 
-    fun spanSize(position: Int): Int {
-        return when (val entry = entries[position]) {
-            is Entry.Node -> columns
-            is Entry.Group -> if (entry.group == expandedGroup) columns else 1
-        }
-    }
+    fun spanSize(position: Int): Int = 1
 
     suspend fun updateGroup(
         position: Int,
@@ -128,6 +135,12 @@ class ProxyGroupCardAdapter(
             result.add(Entry.Group(group))
 
             if (group == expandedGroup) {
+                // keep the card in its own cell; if it sits in the left column,
+                // leave the right cell empty so the nodes start on a fresh row
+                if ((result.size - 1) % columns == 0) {
+                    result.add(Entry.Spacer)
+                }
+
                 data[group].states.forEach {
                     result.add(Entry.Node(group, it))
                 }
@@ -138,18 +151,33 @@ class ProxyGroupCardAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (entries[position] is Entry.Group) TYPE_GROUP else TYPE_PROXY
+        return when (entries[position]) {
+            is Entry.Group -> TYPE_GROUP
+            is Entry.Node -> TYPE_PROXY
+            Entry.Spacer -> TYPE_SPACER
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
-        return if (viewType == TYPE_GROUP) {
+        return if (viewType == TYPE_SPACER) {
+            SpacerHolder(View(parent.context).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 1
+                )
+            })
+        } else if (viewType == TYPE_GROUP) {
             GroupHolder(
                 parent.context.layoutInflater.inflate(
                     R.layout.fork_adapter_proxy_group_card, parent, false
                 )
             )
         } else {
-            NodeHolder(ProxyView(config.context, config))
+            NodeHolder(ProxyView(config.context, config).apply {
+                layoutParams = ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
+            })
         }
     }
 
@@ -157,6 +185,7 @@ class ProxyGroupCardAdapter(
         when (val entry = entries[position]) {
             is Entry.Group -> bindGroup(holder as GroupHolder, entry.group)
             is Entry.Node -> bindNode(holder as NodeHolder, entry)
+            Entry.Spacer -> Unit
         }
     }
 
@@ -167,6 +196,15 @@ class ProxyGroupCardAdapter(
         holder.titleView.text = names[group]
         holder.summaryView.text = state?.now.orEmpty()
         holder.arrowView.rotation = if (expanded) 180f else 0f
+
+        // FORK: expanded card stays in its cell, only tinted/bordered to show the link
+        (holder.itemView as? MaterialCardView)?.apply {
+            setCardBackgroundColor(
+                if (expanded) ColorUtils.blendARGB(surface, accent, 0.10f) else surface
+            )
+            strokeColor = if (expanded) accent else Color.TRANSPARENT
+            strokeWidth = if (expanded) (3 * resources.displayMetrics.density).toInt() else 0
+        }
 
         GroupIconLoader.bind(
             holder.iconView,
@@ -189,8 +227,18 @@ class ProxyGroupCardAdapter(
             isFocusable = isSelector
             isClickable = isSelector
 
-            setOnClickListener {
-                onProxyClick(entry.group, current.proxy.name)
+            setOnClickListener(
+                if (isSelector) {
+                    View.OnClickListener {
+                        onProxyClick(entry.group, current.proxy.name)
+                    }
+                } else {
+                    null
+                }
+            )
+
+            onDelayTest = {
+                onProxyTest(entry.group, current.proxy.name)
             }
 
             current.update(true)
@@ -210,9 +258,12 @@ class ProxyGroupCardAdapter(
 
     class NodeHolder(val view: ProxyView) : RecyclerView.ViewHolder(view)
 
+    class SpacerHolder(view: View) : RecyclerView.ViewHolder(view)
+
     companion object {
         private const val TYPE_GROUP = 0
         private const val TYPE_PROXY = 1
+        private const val TYPE_SPACER = 2
         private const val NO_GROUP = -1
     }
 }

@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import android.view.MotionEvent
 import android.view.View
 import com.github.kr328.clash.common.compat.getDrawableCompat
 import com.github.kr328.clash.design.store.UiStore
@@ -18,6 +19,10 @@ class ProxyView(
     }
 
     var state: ProxyViewState? = null
+
+    // FORK: tap the right-hand delay area to test only this node
+    var onDelayTest: (() -> Unit)? = null
+
     constructor(context: Context) : this(context, ProxyViewConfig(context, 2))
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val state = state ?: return super.onMeasure(widthMeasureSpec, heightMeasureSpec)
@@ -133,10 +138,13 @@ class ProxyView(
 
         val delayWidth = state.rect.width()
 
+        val boltWidth = if (onDelayTest != null) 16f * resources.displayMetrics.density else 0f
+
         val mainTextWidth = (width -
                 state.config.layoutPadding * 2 -
                 state.config.contentPadding * 2 -
                 delayWidth -
+                boltWidth -
                 state.config.textMargin * 2
                 )
             .coerceAtLeast(0f)
@@ -172,6 +180,17 @@ class ProxyView(
             val y = height / 2f - textOffset
 
             drawText(state.delayText, 0, delayCount, x, y, paint)
+        }
+
+        // FORK: small bolt hint next to the delay; tapping it tests this node
+        if (onDelayTest != null) {
+            canvas.apply {
+                val x = width - state.config.layoutPadding - state.config.contentPadding -
+                        delayWidth - boltWidth
+                val y = height / 2f - textOffset
+
+                drawText("⚡", x, y, paint)
+            }
         }
 
         // draw title
@@ -213,5 +232,19 @@ class ProxyView(
                 radius, radius, paint
             )
         }
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val test = onDelayTest
+
+        if (test != null && event.actionMasked == MotionEvent.ACTION_UP &&
+            event.x > width * 0.62f
+        ) {
+            test.invoke()
+
+            return true
+        }
+
+        return super.onTouchEvent(event)
     }
 }

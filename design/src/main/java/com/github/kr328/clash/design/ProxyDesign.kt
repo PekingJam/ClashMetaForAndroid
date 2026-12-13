@@ -45,13 +45,15 @@ class ProxyDesign(
         data class Reload(val index: Int) : Request()
         data class Select(val index: Int, val name: String) : Request()
         data class UrlTest(val index: Int) : Request()
+        // FORK: delay test for a single node
+        data class UrlTestProxy(val index: Int, val name: String) : Request()
     }
 
     private val binding = ForkDesignProxyBinding
         .inflate(context.layoutInflater, context.root, false)
 
-    // FORK: proxy rows are always one per line, so keep the single-column metrics
-    private val config = ProxyViewConfig(context, 1)
+    // FORK: nodes are cards, two per row
+    private val config = ProxyViewConfig(context, 2)
 
     private val columns = ForkUi.groupColumns(context)
 
@@ -69,6 +71,9 @@ class ProxyDesign(
         onGroupToggle = { group -> toggleGroup(group) },
         onProxyClick = { group, name ->
             requests.trySend(Request.Select(group, name))
+        },
+        onProxyTest = { group, name ->
+            requests.trySend(Request.UrlTestProxy(group, name))
         },
     )
 
