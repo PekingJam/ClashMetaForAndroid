@@ -47,7 +47,8 @@ subprojects {
         defaultConfig {
             if (isApp) {
                 val customApplicationId = queryConfigProperty("custom.application.id") as? String?
-                applicationId = customApplicationId.takeIf { it?.isNotBlank() == true } ?: "com.github.metacubex.clash"
+                // FORK: publish under our own application id (meta flavor => su.dae.meta)
+                applicationId = customApplicationId.takeIf { it?.isNotBlank() == true } ?: "su.dae"
             }
 
             project.name.let { name ->
@@ -58,8 +59,8 @@ subprojects {
             minSdk = 21
             targetSdk = 35
 
-            versionName = "2.11.38-fork1"
-            versionCode = 211039
+            versionName = "2.11.38-fork2"
+            versionCode = 211040
 
             resValue("string", "release_name", "v$versionName")
             resValue("integer", "release_code", "$versionCode")

@@ -77,3 +77,9 @@ git push --force-with-lease origin main
 ## 版本号
 
 每次出包改 `build.gradle.kts`：`versionName = "2.11.38-forkN"`、`versionCode = 211038 + N`。
+
+## 应用包名
+
+本 Fork 的安装包名改成 `su.dae.meta`（`build.gradle.kts` 的默认 applicationId 为 `su.dae`，
+meta flavor 自带 `.meta` 后缀）。manifest 里的 START/STOP/TOGGLE 广播 action 已改用
+`${applicationId}.action.*` 占位符，改名后不会再和旧包名对不上。
